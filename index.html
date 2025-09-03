@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Global City Drive Streams</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      background: #222;
+      color: #fff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 1rem;
+      background: #111;
+      text-align: center;
+      font-size: 2rem;
+      letter-spacing: 2px;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      background: #212121;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .select {
+      background: #333;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 8px;
+    }
+    .video-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #181818;
+      position: relative;
+      height: 60vh;
+      max-height: 80vh;
+      min-height: 320px;
+    }
+    iframe {
+      width: 90vw;
+      height: 60vh;
+      background: #000;
+      border-radius: 12px;
+      outline: none;
+      border: none;
+      box-shadow: 0 8px 24px #0008;
+      transition: box-shadow 0.2s;
+      pointer-events: auto;
+    }
+    .error-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #222c;
+      color: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      display: none;
+      z-index: 10;
+      text-align: center;
+      max-width: 90vw;
+    }
+    @media (max-width: 600px) {
+      .video-container {
+        height: 40vh;
+        min-height: 180px;
+      }
+      iframe {
+        width: 98vw;
+        height: 40vh;
+      }
+      .error-message {
+        padding: 1rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>Global City Drive Streams</header>
+  <div class="controls">
+    <label for="country">Country:</label>
+    <select id="country" class="select"></select>
+    <label for="city">City:</label>
+    <select id="city" class="select"></select>
+  </div>
+  <div class="video-container">
+    <iframe id="drive-iframe" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    <div class="error-message" id="error-message">Sorry, this stream is currently unavailable.</div>
+  </div>
+  <script>
+    // Country, City, Stream mapping (expand as needed)
+    const cityStreams = {
+      "USA": {
+        "New York": "https://www.youtube.com/embed/5qap5aO4i9A?autoplay=1",
+        "Los Angeles": "https://www.youtube.com/embed/Bk2h1p4CSUo?autoplay=1",
+        "Chicago": "https://www.youtube.com/embed/hTWKbfoikeg?autoplay=1",
+        "San Francisco": "https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1",
+        "Miami": "https://www.youtube.com/embed/Uh2U3rJ0gqw?autoplay=1"
+      },
+      "France": {
+        "Paris": "https://www.youtube.com/embed/hTWKbfoikeg?autoplay=1",
+        "Nice": "https://www.youtube.com/embed/BMKn9zFz4fE?autoplay=1"
+      },
+      "Japan": {
+        "Tokyo": "https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1",
+        "Osaka": "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
+      },
+      "UK": {
+        "London": "https://www.youtube.com/embed/ScMzIvxBSi4?autoplay=1",
+        "Manchester": "https://www.youtube.com/embed/l1YW2u9Y9lE?autoplay=1"
+      },
+      "Russia": {
+        "Moscow": "https://www.youtube.com/embed/21X5lGlDOfg?autoplay=1",
+        "Saint Petersburg": "https://www.youtube.com/embed/1v_h5p8XgI8?autoplay=1"
+      },
+      "Germany": {
+        "Berlin": "https://www.youtube.com/embed/2LkV1GgD6yQ?autoplay=1",
+        "Munich": "https://www.youtube.com/embed/2bA4VvK8i5E?autoplay=1"
+      },
+      "Turkey": {
+        "Istanbul": "https://www.youtube.com/embed/D7NQxr3IaS8?autoplay=1",
+        "Ankara": "https://www.youtube.com/embed/gkGzQq9T8tA?autoplay=1"
+      },
+      "Italy": {
+        "Rome": "https://www.youtube.com/embed/qwXvU7lKZpE?autoplay=1",
+        "Milan": "https://www.youtube.com/embed/h1WrA6jE9bE?autoplay=1"
+      },
+      "Spain": {
+        "Barcelona": "https://www.youtube.com/embed/Zkz6tY2aLzI?autoplay=1",
+        "Madrid": "https://www.youtube.com/embed/6fYh5f1vW3E?autoplay=1"
+      },
+      "Netherlands": {
+        "Amsterdam": "https://www.youtube.com/embed/pLqLzM2JbE8?autoplay=1"
+      },
+      "Australia": {
+        "Sydney": "https://www.youtube.com/embed/8Z3qNnIEFdo?autoplay=1",
+        "Melbourne": "https://www.youtube.com/embed/PkqV1r5Gmkg?autoplay=1"
+      },
+      "Canada": {
+        "Toronto": "https://www.youtube.com/embed/V5fUu9vY0nM?autoplay=1",
+        "Vancouver": "https://www.youtube.com/embed/F2VvT1h1jGQ?autoplay=1"
+      },
+      "South Korea": {
+        "Seoul": "https://www.youtube.com/embed/2vFzFzm5EdY?autoplay=1"
+      },
+      "UAE": {
+        "Dubai": "https://www.youtube.com/embed/21X5lGlDOfg?autoplay=1"
+      },
+      "Austria": {
+        "Vienna": "https://www.youtube.com/embed/2LkV1GgD6yQ?autoplay=1"
+      },
+      "Czech Republic": {
+        "Prague": "https://www.youtube.com/embed/D7NQxr3IaS8?autoplay=1"
+      },
+      "Switzerland": {
+        "Zurich": "https://www.youtube.com/embed/qwXvU7lKZpE?autoplay=1"
+      },
+      "Sweden": {
+        "Stockholm": "https://www.youtube.com/embed/Zkz6tY2aLzI?autoplay=1"
+      },
+      "Brazil": {
+        "Rio de Janeiro": "https://www.youtube.com/embed/1QyA9S9dF6c?autoplay=1"
+      }
+    };
+
+    // DOM elements
+    const countrySelect = document.getElementById('country');
+    const citySelect = document.getElementById('city');
+    const driveIframe = document.getElementById('drive-iframe');
+    const errorMessage = document.getElementById('error-message');
+
+    // Populate countries
+    function populateCountries() {
+      countrySelect.innerHTML = '';
+      Object.keys(cityStreams).forEach(country => {
+        const opt = document.createElement('option');
+        opt.value = country;
+        opt.textContent = country;
+        countrySelect.appendChild(opt);
+      });
+    }
+
+    // Populate cities based on selected country
+    function populateCities(country) {
+      citySelect.innerHTML = '';
+      const cities = Object.keys(cityStreams[country] || {});
+      cities.forEach(city => {
+        const opt = document.createElement('option');
+        opt.value = city;
+        opt.textContent = city;
+        citySelect.appendChild(opt);
+      });
+    }
+
+    // Set video stream
+    function setStream(country, city) {
+      errorMessage.style.display = 'none';
+      const url = cityStreams[country] && cityStreams[country][city] ? cityStreams
